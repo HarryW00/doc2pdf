@@ -1,10 +1,10 @@
-# 測試慣例
+# Testing Conventions
 
-## MockBackend 測試策略
+## MockBackend Test Strategy
 
-後端測試使用 `MockBackend`（`tests/conftest.py:11-29`）模擬真實後端行為，不依賴實際安裝的 Microsoft Word 或 LibreOffice。
+Backend tests use `MockBackend` (`tests/conftest.py:11-29`) to simulate real backend behavior without requiring Microsoft Word or LibreOffice to be installed.
 
-**範例**（`tests/test_core.py:51-54`）：
+**Example** (`tests/test_core.py:51-54`):
 ```python
 def test_convert_file_success(self, tmp_path, mock_backend):
     doc = tmp_path / "test.doc"
@@ -13,17 +13,17 @@ def test_convert_file_success(self, tmp_path, mock_backend):
     assert result is True
 ```
 
-## 測試分層
+## Test Layering
 
-測試依被測試模組拆分為兩個檔案：
+Tests are split into two files by module under test:
 
-- `tests/test_core.py` — 測試 `resolve_backend`、`convert_file`、`convert_directory`
-- `tests/test_cli.py` — 測試 `build_parser` 的引數解析與 `main` 的退出碼
+- `tests/test_core.py` — covers `resolve_backend`, `convert_file`, `convert_directory`
+- `tests/test_cli.py` — covers `build_parser` argument parsing and `main` exit codes
 
-## 無外部依賴測試
+## No External Dependencies
 
-測試僅使用 Python 標準函式庫與 pytest，不使用 pytest-mock 或其他第三方插件。
+Tests use only the Python standard library and pytest. No pytest-mock or other third-party plugins are used.
 
-模擬採用兩種方式：
-1. `unittest.mock.patch` — 用於 `resolve_backend` 測試中模擬 `WordBackend.is_available` [INFERRED]
-2. 依賴注入 — 將 `MockBackend` 直接傳入 `convert_file` 與 `convert_directory`
+Mocking uses two approaches:
+1. `unittest.mock.patch` — used in `resolve_backend` tests to mock `WordBackend.is_available` [INFERRED]
+2. Dependency injection — `MockBackend` is passed directly to `convert_file` and `convert_directory`

@@ -1,31 +1,31 @@
-# Backend 層設計原則
+# Backend Layer Design Principles
 
-## 後端抽象介面
+## Backend Abstract Interface
 
-Backend 層透過抽象基底類別 `Backend`（`src/doc2pdf/backend/__init__.py:6`）定義統一的轉換介面，所有實作後端都繼承此類別。
+The backend layer defines a unified conversion interface through the abstract base class `Backend` (`src/doc2pdf/backend/__init__.py:6`). All backend implementations inherit from this class.
 
-**原則**: 轉換邏輯與後端選擇邏輯完全分離。`core.py` 只依賴 `Backend` 介面，不依賴任何實作細節。
+**Principle**: Conversion logic is fully separated from backend selection logic. `core.py` depends only on the `Backend` interface, never on implementation details.
 
-## 後端實作隔離
+## Backend Implementation Isolation
 
-每個後端獨立一個檔案：
+Each backend lives in its own file:
 
-- `WordBackend`（`src/doc2pdf/backend/word.py:11`）— 僅 Windows，使用 win32com
-- `LibreOfficeBackend`（`src/doc2pdf/backend/libreoffice.py:13`）— 跨平台，透過 subprocess 呼叫 soffice
+- `WordBackend` (`src/doc2pdf/backend/word.py:11`) — Windows only, uses pywin32 COM
+- `LibreOfficeBackend` (`src/doc2pdf/backend/libreoffice.py:13`) — Cross-platform, uses subprocess to invoke `soffice`
 
-**原則**: 不存在的後端不應阻礙套件載入。WordBackend 在 `is_available()` 中使用 try/except 方式檢查 pywin32 是否可匯入（`src/doc2pdf/backend/word.py:17-22`），而非在模組頂層直接 import。這樣在 macOS/Linux 上即使沒有 pywin32，整個套件仍可正常載入。
+**Principle**: An unavailable backend must not block package loading. `WordBackend` checks pywin32 availability inside its `is_available()` method using try/except (`src/doc2pdf/backend/word.py:17-22`), rather than importing at module top level. This allows the package to load cleanly on macOS/Linux without pywin32.
 
-## 單次連線生命週期
+## Single-Connection Lifecycle
 
-**原則**: 每次 `convert()` 呼叫建立並銷毀自己的後端連線，不保留跨呼叫的全域狀態。
+**Principle**: Each `convert()` call creates and destroys its own backend connection. No global state is shared across calls.
 
-- WordBackend：每次 `convert()` 建立新的 `Word.Application` 實例，轉換完成後在 `finally` 區塊中關閉文件並結束應用程式（`src/doc2pdf/backend/word.py:28-55`）
-- LibreOfficeBackend：每次 `convert()` 透過 subprocess 啟動新的 `soffice` 行程（`src/doc2pdf/backend/libreoffice.py:24-72`）
+- WordBackend: Each `convert()` creates a new `Word.Application` dispatch instance. After conversion, the document is closed and the application is quit inside a `finally` block (`src/doc2pdf/backend/word.py:28-55`)
+- LibreOfficeBackend: Each `convert()` spawns a new `soffice` process via subprocess (`src/doc2pdf/backend/libreoffice.py:24-72`)
 
-## 後端可用性偵測
+## Backend Availability Detection
 
-後端透過 `is_available()` 方法自我報告可用性：
-- WordBackend：檢查 `sys.platform == "win32"` 且 `win32com.client` 可匯入
-- LibreOfficeBackend：檢查 `shutil.which("soffice")` 是否傳回路徑
+Backends self-report availability through `is_available()`:
+- WordBackend: checks `sys.platform == "win32"` and `win32com.client` importability
+- LibreOfficeBackend: checks `shutil.which("soffice")` for a valid path
 
-**原則**: 後端選擇由 `core.py` 中的 `resolve_backend()` 統一處理，依優先順序：Windows 上 Word → LibreOffice → 拋出 `BackendNotFoundError`（`src/doc2pdf/core.py:21-55`）。
+**Principle**: Backend selection is handled centrally by `resolve_backend()` in `core.py`, with the priority: Word on Windows → LibreOffice → raise `BackendNotFoundError` (`src/doc2pdf/core.py:21-55`).
