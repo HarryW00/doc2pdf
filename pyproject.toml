@@ -1,0 +1,24 @@
+[project]
+name = "doc2pdf"
+version = "2.0.0"
+description = "Convert .doc/.docx files to PDF with bookmarks"
+readme = "README.md"
+requires-python = ">=3.9"
+keywords = ["doc", "pdf", "converter"]
+license = {text = "MIT"}
+authors = [
+    {name = "doc2pdf Contributors"},
+]
+
+[project.optional-dependencies]
+win32 = ["pywin32>=306"]
+
+[project.scripts]
+doc2pdf = "doc2pdf.cli:main"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

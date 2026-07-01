@@ -1,22 +1,46 @@
 # doc2pdf
----
-This is a very dirty code about convert Windows doc files to pdf files. It's my first time to write python code. Fortunately, it works fine. 
 
-It's implemented by Windows Office COM interfaces, and call COM interfaces by **Python
-for Windows Extensions**. You can get it from 
-    [**HERE**](http://sourceforge.net/projects/pywin32/files%2Fpywin32).
+Convert `.doc` / `.docx` files to PDF with bookmarks.
 
-This program accepts a directory path, and convert all the .doc files in that path
-to .pdf file format. It works recursively. So it will covert all doc files in
-its sub-directorys.
-``` bash
-$ doc2pdf.py [source-directory-path]
+## Features
 
-$ doc2pdf.py [source-doc-file-path]
+- **Cross-platform**: Uses LibreOffice on Linux / macOS, pywin32 (COM) on Windows
+- **Bookmark preservation**: Retains document structure in the output PDF
+- **Recursive directory support**: Convert all documents in a directory tree
+- **Single file or batch**: Pass a file path or a directory path
 
-$ doc2pdf.py [source-doc-file-path] [target-pdf-file-path]
+## Installation
+
+```bash
+# Install with pip
+pip install .
+
+# Or install globally with uv
+uv tool install .
 ```
 
-I complete these code by learning some guys' works. The program contains some codes from
-[**HERE**](http://blog.csdn.net/rumswell/article/details/7434302). Thanks for
-your blog article and source code.
+### Dependencies
+
+- **Linux / macOS**: Requires `LibreOffice` (installed separately)
+- **Windows**: Optionally uses `pywin32` for faster Office-native conversion
+
+  ```bash
+  pip install .[win32]
+  ```
+
+## Usage
+
+```bash
+# Convert all .doc/.docx files in a directory
+doc2pdf /path/to/documents
+
+# Convert a single file
+doc2pdf document.docx
+
+# Convert a single file to a specific output path
+doc2pdf document.docx output.pdf
+```
+
+## License
+
+MIT
